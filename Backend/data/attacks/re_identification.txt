@@ -1,0 +1,19 @@
+Privacy attack: Re-identification
+
+Description
+
+Re-identification (or de-anonymization) is the process of linking anonymized or pseudonymized data back to an identified or identifiable natural person. Datasets that are released as "anonymized" often remain vulnerable to re-identification when:
+
+1. Quasi-identifiers are present: attributes such as date of birth, postal code, gender, and profession can uniquely or near-uniquely identify individuals when combined, even if names and national IDs are removed.
+
+2. Linkage to other datasets: an adversary can join the released dataset with another dataset that contains identifiers (e.g., voter lists, social media profiles) on common attributes, thereby re-identifying individuals.
+
+3. Small cell counts: in aggregated or microdata, small groups (e.g., a single person in a demographic cell) can be re-identified.
+
+Implications for dataset publication
+
+Publishing a dataset that contains quasi-identifiers (e.g., age, location, occupation, rare combinations of attributes) without robust anonymization (e.g., k-anonymity, differential privacy) can enable re-identification. Regulators such as under GDPR consider such publication a risk to the rights of data subjects and may treat it as inadequate de-identification or a breach of data minimization.
+
+Mitigation
+
+Remove or generalize quasi-identifiers, apply k-anonymity or differential privacy where appropriate, and avoid publishing high-dimensional microdata that can be linked to external sources.

@@ -1,0 +1,24 @@
+# Data privacy compliance checker (RAG-based)
+# Python 3.10+
+
+# Vector Database (Mandatory per constraints)
+pinecone-client>=3.0.0
+
+# HTTP Requests (for Hugging Face Inference API)
+requests>=2.31.0
+
+# Dataset processing
+pandas>=2.0.0
+openpyxl>=3.1.0
+
+# LLM Client (Ollama via OpenAI-compatible API)
+openai>=1.0.0
+
+# PDF report generation (Replaces reportlab)
+fpdf>=1.7.2
+
+# Configuration
+python-dotenv>=1.0.0
+
+# Database Support
+pymongo>=4.0.0

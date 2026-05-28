@@ -1,0 +1,13 @@
+repos:
+  # 1. Gitleaks - Scans for passwords, API keys, and MongoDB URIs
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.2
+    hooks:
+      - id: gitleaks
+
+  # 2. Bandit - Scans Python code for security flaws
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.8
+    hooks:
+      - id: bandit
+        args: ["-ll"] # This tells Bandit to only warn you about medium/high severity issues

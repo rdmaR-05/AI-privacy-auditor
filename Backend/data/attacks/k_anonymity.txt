@@ -1,0 +1,14 @@
+Privacy risk: k-anonymity violation (risk indicator)
+
+Description:
+A dataset may violate k-anonymity when it contains quasi-identifiers
+that, when combined, are likely to uniquely or near-uniquely identify individuals.
+
+Indicators (non-computational):
+- Presence of multiple quasi-identifiers (e.g., age + ZIP + employment)
+- High-dimensional tabular data at individual level
+- No evidence of aggregation or generalization
+
+Note:
+Formal k-anonymity requires computation, but the presence of these
+conditions indicates a k-anonymity risk even without explicit counts.

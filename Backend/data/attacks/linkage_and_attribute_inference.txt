@@ -1,0 +1,23 @@
+Privacy attacks: Linkage and attribute inference
+
+Linkage attack
+
+A linkage attack occurs when an adversary combines (links) the published dataset with one or more auxiliary datasets that contain identifying information. By matching on common attributes (e.g., ZIP code, date of birth, gender), the adversary can attach identities or sensitive attributes to records in the published dataset. This is closely related to re-identification: the more overlap there is in quasi-identifiers between the published data and external data, the higher the linkage risk.
+
+Attribute inference
+
+Attribute inference is the deduction of sensitive or non-public attributes about an individual from other attributes in the dataset or from model outputs. For example:
+
+- Inferring health status from purchase history or app usage.
+- Inferring political views or religion from browsing or social graph data.
+- Inferring salary or creditworthiness from occupation, postcode, and demographics.
+
+Publishing datasets that contain attributes strongly correlated with sensitive attributes (e.g., proxy variables for health, finance, or protected characteristics) can enable attribute inference even when the sensitive attribute itself is not in the dataset.
+
+Implications for dataset publication
+
+Under GDPR, CCPA, and similar laws, processing that enables linkage or attribute inference may be considered processing of personal data or special categories of data if it results in identifying or profiling individuals. Publishing such datasets without a lawful basis and appropriate safeguards can violate data minimization and purpose limitation.
+
+Mitigation
+
+Limit the set of attributes published; avoid publishing proxy variables for sensitive attributes; apply privacy techniques (e.g., suppression, generalization, noise) to reduce linkage and inference risk; and assess whether the dataset still permits inference of sensitive or identifying information.

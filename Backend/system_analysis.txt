@@ -1,0 +1,90 @@
+---
+
+### 2. Updated `system_analysis.txt`
+Replace your existing system analysis file with this version. 
+
+```text
+SYSTEM ANALYSIS FOR DIAGRAMS
+============================
+
+1. HIGH-LEVEL OVERVIEW
+----------------------
+This application is a Retrieval-Augmented Generation (RAG) system designed to audit datasets for privacy compliance. 
+It ingests privacy regulations and attack vectors into a cloud knowledge base (Pinecone), then analyzes user datasets using a high-speed cloud LLM (Groq / Llama 3.3 70B) augmented with relevant context from that knowledge base.
+
+2. MODES OF OPERATION
+---------------------
+The system has two primary workflows:
+
+A. BUILD MODE (Knowledge Base Construction - CLI)
+   - Goal: Ingest documents into the vector database.
+   - Flow:
+     1. READ: Load text/md files from `data/regulations/` and `data/attacks/`.
+     2. PROCESS: Split text into overlapping chunks (Size: 800, Overlap: 150).
+     3. EMBED: Send chunks to HuggingFace Inference API to get vector embeddings (Dimension: 384).
+     4. STORE: Upsert vectors + metadata (text, source, type) into Pinecone Vector DB.
+
+B. ANALYZE MODE (Compliance Audit - Web/API)
+   - Goal: Check a specific dataset against the knowledge base.
+   - Flow:
+     1. INPUT: User uploads a CSV/Excel file or provides a MongoDB URI via the React UI.
+     2. PROCESS SCHEMA (Backend): 
+        - Read file/database using Pandas/PyMongo.
+        - Extract column names and data types.
+        - Sample first 5 rows (truncate values > 50 chars).
+        - Create a text summary of the schema.
+     3. RETRIEVAL:
+        - Generate embedding for the query "Privacy risks for dataset with columns: [cols]".
+        - Query Pinecone for top K (15) most relevant chunks (regulations/attacks).
+        - Concatenate results into a Context String.
+     4. LLM ANALYSIS:
+        - Construct Prompt: System Role (Privacy Officer) + Schema + Retrieved Context.
+        - Call Cloud LLM (Groq API via OpenAI SDK compatibility).
+        - Receive structured JSON response containing: Risk Level, Sensitive Fields, Violations, Potential Attacks.
+     5. REPORTING:
+        - Parse JSON.
+        - Generate PDF using FPDF.
+        - Return PDF blob to the React frontend for download.
+
+3. INPUTS & OUTPUTS
+-------------------
+
+[INPUTS]
+- Static Data:
+  - Regulations: `data/regulations/*.txt`
+  - Attacks: `data/attacks/*.txt`
+- User Data:
+  - File Uploads (`.csv`, `.xlsx`) or MongoDB Connection Strings.
+- Configuration (.env):
+  - API Keys: `PINECONE_API_KEY`, `HUGGINGFACE_TOKEN`, `GROQ_API_KEY`
+  - Endpoints: `OLLAMA_BASE_URL` (mapped to Groq)
+  - Model Names: `LLM_MODEL` (llama-3.3-70b-versatile)
+
+[OUTPUTS]
+- Primary Output:
+  - PDF Report returned to the browser containing executive summary, sensitive field analysis, and regulatory citations.
+- Console/UI:
+  - Streaming execution logs and status updates.
+
+4. COMPONENT ARCHITECTURE
+-------------------------
+- Frontend: React + Vite (`App.jsx`, UI Components)
+- API Layer: FastAPI (`api.py`)
+- Core Modules (`src/`):
+  - `dataset/processor.py`: Handles file/DB reading & schema extraction.
+  - `knowledge_base/vector_store.py`: Manages Pinecone connection & HF embeddings.
+  - `retrieval/retriever.py`: Orchestrates embedding generation & Pinecone querying.
+  - `analysis/llm_auditor.py`: Bridges context & schema to the Groq API.
+  - `report/pdf_generator.py`: Formats JSON into a styled PDF.
+
+5. EXTERNAL DEPENDENCIES
+------------------------
+- Cloud LLM: Groq (Llama 3.3 70B via OpenAI SDK)
+- Cloud Vector DB: Pinecone
+- Cloud Embeddings: HuggingFace Inference API
+
+6. NOTES FOR DIAGRAMMING
+------------------------
+- Architecture Style: Client-Server with third-party API integrations.
+- Data Flow: Linear for Analysis (Frontend -> FastAPI -> Schema Extractor -> Pinecone Retrieval -> Groq LLM -> PDF Generator -> Frontend).
+- Privacy Boundary: Dataset *values* (samples) are transmitted over TLS to the Groq API. Dataset *columns* are sent to HuggingFace for embedding retrieval.
